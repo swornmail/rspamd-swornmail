@@ -45,7 +45,7 @@ function dnsreply.read(kind, ok, results)
     return results, nil
   end
   -- A nil first return means the request could not be scheduled at all
-  -- (per-task DNS cap) — a resource limit, so temporary.
+  -- (per-task DNS cap): a resource limit, so temporary.
   if ok == nil then return nil, 'request not scheduled' end
   if type(results) == 'string' and DEFINITE_NEGATIVE[results] then return nil, nil end
   return nil, results or 'dns error'

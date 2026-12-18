@@ -2,22 +2,22 @@
 
 An [rspamd](https://rspamd.com) module implementing **SwornMail Mode 1**:
 DNS-only IPv6 prefix attestation. For each connecting IPv6 address it finds
-the operator accountable for that address — if one has published the records —
+the operator accountable for that address, if one has published the records,
 and reports it as a symbol and an `Authentication-Results` entry.
 
 Protocol: [github.com/swornmail/spec](https://github.com/swornmail/spec).
 
 **Informational by default.** Every symbol scores `0.0`, so installing this
-module cannot change a single verdict until you deliberately give the symbols
+module cannot change a single verdict until you give the symbols
 weight. It never rejects mail, and a failed check never counts against a
-sender — SwornMail is fail-open by design, because absence of attestation must
+sender. SwornMail is fail-open by design, because absence of attestation must
 not be worse than the status quo.
 
 ## What it gives you
 
 A stable reputation key for IPv6 senders. An operator publishing SwornMail
 records is saying "this prefix is one accountable entity, staked on our
-domain" — so instead of reputation on a single address out of 2^64, you get
+domain". Instead of reputation on a single address out of 2^64, you get
 reputation on `(operator domain, observed /64)`, widening to the attested unit
 only where you hold independent evidence of control (see "Reputation
 semantics" below).
@@ -33,7 +33,7 @@ Authentication-Results: mx.example.com; sworn=pass policy.mode=dns
 - rspamd 3.x or later (developed against 4.1, integration-tested against
   4.2.2). Prefer 3.2 or later: 3.0 and 3.1 can't tell the module that a DNS
   answer was truncated; see [Limitations](#limitations)
-- Senders reaching you over IPv6 — Mode 1 attests IPv6 space only
+- Senders reaching you over IPv6: Mode 1 attests IPv6 space only
 - A working resolver; the module spends at most 10 DNS queries per connection
 
 ## Install
@@ -47,7 +47,7 @@ install -m 0644 swornmail.lua   /etc/rspamd/plugins.d/swornmail.lua
 install -m 0644 lua/sworn/*.lua /etc/rspamd/lua/sworn/
 ```
 
-Then declare the config section. **This step is required** — rspamd disables a
+Then declare the config section. **This step is required.** rspamd disables a
 Lua module that has no configuration, and `local.d/<module>.conf` is only
 merged for modules that ship a `modules.d` stub, which a third-party module
 does not. Add to `/etc/rspamd/rspamd.conf.local`:
@@ -137,7 +137,7 @@ explicitly.
 | Symbol | Meaning |
 |---|---|
 | `SWORN_PASS` | An operator has attested this address. Options: `<operator>:<declared unit>`, then `observed=<observed unit>` |
-| `SWORN_TESTING` | An operator attested it but publishes `t=y` — observe-only, **stake nothing**. Same options |
+| `SWORN_TESTING` | An operator attested it but publishes `t=y`: observe-only, **stake nothing**. Same options |
 | `SWORN_NONE` | No attestation covers this address |
 | `SWORN_TEMPERROR` | DNS failed, or the 10-query budget ran out |
 
@@ -151,14 +151,14 @@ header, and "Reputation semantics" below says which one to key on. The first
 option is unchanged from earlier versions, which carried only that one.
 
 All default to `0.0`. To act on results, give them weight in
-`/etc/rspamd/local.d/groups.conf` — but read "Reputation semantics" below
+`/etc/rspamd/local.d/groups.conf`, but read "Reputation semantics" below
 first, because the protocol constrains what you may do with a failure.
 
 ## Authentication-Results
 
 rspamd's built-in AR generator has a fixed method list (spf, dkim, dmarc, arc)
 and no way to register another, so the `sworn=` result is emitted as a
-**second** `Authentication-Results` field. RFC 8601 §4 explicitly permits more
+**second** `Authentication-Results` field. RFC 8601 §4 permits more
 than one, and consumers parse them all.
 
 The module adds that field itself, and adds nothing for local or
@@ -272,14 +272,14 @@ Authentication-Results: mx.example.com; sworn=none policy.testing=y
     policy.observed="2001:db8:f00:9999::/64"
 ```
 
-Treating that as a pass would stake reputation — credit *and* blame — that the
-operator explicitly declined. Anything consuming these headers must key on
+Treating that as a pass would stake reputation (credit *and* blame) that the
+operator declined. Anything consuming these headers must key on
 `sworn=pass`, not on the presence of `policy.op`.
 
 ## Security notes
 
 **Strip inbound results at the trust boundary.** An `Authentication-Results`
-field claiming your own authserv-id is trivially forged by anyone upstream and
+field claiming your own authserv-id can be forged by anyone upstream and
 must not survive into your ADMD (RFC 8601 §5). rspamd's stock config doesn't
 remove it; use the example `milter_headers` config, which deletes every
 inbound field for every sender. See
@@ -306,7 +306,7 @@ a reputation unit can never extend into space the operator did not attest.
 **Reputation semantics.** On `sworn=pass`, key reputation on
 `(operator domain, observed unit)`. The module emits two prefixes:
 `policy.unit` is the aggregation the publisher asked for, and
-`policy.observed` is the source `/64` this connection actually corroborated,
+`policy.observed` is the source `/64` this connection corroborated,
 computed from the connection rather than from the record. A signed broad
 prefix is not proof that a shared-hosting tenant controls the provider
 aggregate, so apply consequences to `policy.observed` unless you hold
@@ -337,7 +337,7 @@ RSPAMD_IMAGE=rspamd/rspamd:latest ./test/integration/run.sh
 ```
 
 This module is a **third implementation** of rules the Go and Rust verifiers
-already enforce, so it is also driven by a differential harness — every record
+already enforce, so it is also driven by a differential harness: every record
 and prefix decision is compared against the Go reference, and any disagreement
 is a bug:
 
@@ -348,10 +348,11 @@ cd ../swornmail-go && go run ./cmd/recorddiff --arm /path/to/lua-arm.sh
 ## Limitations
 
 - **Mode 1 only.** Mode-2 connection tokens (COSE/Ed25519) are not implemented
-  here; a milter runs after the SMTP command phase, and token verification
-  lives in the Go and Rust implementations.
+  here. A milter can watch the SMTP conversation but cannot extend it with
+  the SWORN command; token verification lives in the Go and Rust
+  implementations.
 - **IPv6 only**, by protocol design.
-- **No DNSSEC validation** — the module trusts its resolver. Absent DNSSEC,
+- **No DNSSEC validation.** The module trusts its resolver. Absent DNSSEC,
   an active attacker able to replace the discovery and policy answers can
   impersonate an operator. Use a validating resolver where that threat is in
   scope.

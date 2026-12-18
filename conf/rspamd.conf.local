@@ -1,6 +1,6 @@
 # Third-party modules need their config section declared where rspamd looks
 # for it. local.d/<module>.conf is only merged for modules that ship a
-# modules.d stub, which a third-party plugin does not — so the section lives
+# modules.d stub, which a third-party plugin does not, so the section lives
 # here, in the operator-owned rspamd.conf.local.
 swornmail {
   enabled = true;

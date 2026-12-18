@@ -7,7 +7,7 @@ every symbol scores 0.0, so installing this module cannot change any verdict
 until an operator deliberately gives the symbols weight.
 
 Fail-open by construction. Absence of attestation, DNS failure, and every
-error path leave message handling exactly as it was — SwornMail never rejects
+error path leave message handling exactly as it was. SwornMail never rejects
 mail on its own, and a failed check never counts against a sender.
 
 Install: see README.md. Protocol: github.com/swornmail/spec.
@@ -69,7 +69,7 @@ if not ok_lib or not ok_ar or not ok_strip or not ok_reply then
   -- A half-installed module must not take rspamd down with it.
   lua_util.disable_module(N, 'config')
   rspamd_logger.errx(rspamd_config,
-    'swornmail: cannot load the sworn library from %s — check lib_path (%s)',
+    'swornmail: cannot load the sworn library from %s; check lib_path (%s)',
     settings.lib_path,
     not ok_lib and discovery or not ok_ar and authres or not ok_strip and stripping or dnsreply)
   return

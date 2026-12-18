@@ -20,7 +20,7 @@ ip.MAX_PREFIX_LEN = 64
 
 --- OBSERVED_UNIT_LEN is the fallback reputation boundary: the connecting
 --- source's /64. It is its own constant rather than derived from a record's
---- declared unit on purpose — a publisher-declared unit must not be able to
+--- declared unit on purpose: a publisher-declared unit must not be able to
 --- widen where reputation lands, so a future change to the unit range cannot
 --- silently move this boundary.
 ip.OBSERVED_UNIT_LEN = 64
