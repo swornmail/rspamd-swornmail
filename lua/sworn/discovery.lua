@@ -14,7 +14,7 @@ describing a temporary failure. Results are arrays of strings; aaaa returns
 address strings.
 
 Outcome is one of: 'pass', 'none', 'temperror'. Testing mode is reported
-separately from the outcome — a confirmed operator publishing t=y is reported
+separately from the outcome: a confirmed operator publishing t=y is reported
 as none with the would-be result attached, never as pass, because it has not
 accepted the accountability that pass asserts.
 ]]

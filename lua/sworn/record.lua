@@ -1,7 +1,7 @@
 --[[
 SwornMail DNS record parsing: the policy record and the reverse-tree pointer.
 
-Mirrors the tag rules the Go and Rust implementations enforce — v= first, no
+Mirrors the tag rules the Go and Rust implementations enforce: v= first, no
 duplicate tag, no whitespace inside a value, unknown tags ignored for forward
 compatibility. Anything malformed yields no record rather than a partial one:
 a receiver that guesses at a broken record is a receiver that can be steered.
@@ -76,7 +76,7 @@ end
 --- valid_domain enforces the operator-domain syntax: A-label form, <= 253
 --- octets, each label 1..63 LDH not starting or ending with '-'. This rejects
 --- empty labels, wildcards, and CR/LF before any value reaches a resolver or
---- a header — an unchecked domain here is header-injection material.
+--- a header; an unchecked domain here is header-injection material.
 function record.valid_domain(s)
   if type(s) ~= 'string' or #s < 1 or #s > 253 then return false end
   for label in (s .. '.'):gmatch('([^%.]*)%.') do
@@ -88,7 +88,7 @@ function record.valid_domain(s)
 end
 
 --- parse_policy reads a _prefixes._sworn record. Returns a table with
---- prefixes (array of {addr, bits}), unit, testing, rua — or nil.
+--- prefixes (array of {addr, bits}), unit, testing, rua; or nil.
 function record.parse_policy(txt)
   local tags = split_tags(txt)
   if not tags then return nil end
